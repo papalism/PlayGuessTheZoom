@@ -33,9 +33,9 @@ YELLOW = (255, 212, 0)
 WHITE = (255, 255, 255)
 GREY = (170, 170, 178)
 
-FONT_DIR = "/usr/share/fonts/opentype/inter"
+FONT_DIR = os.path.join(HERE, "assets", "fonts")  # bundled Inter (OFL)
 def font(weight, size):
-    for p in (os.path.join(FONT_DIR, f"Inter-{weight}.otf"), os.path.join(HERE, "assets", f"Inter-{weight}.otf")):
+    for p in (os.path.join(FONT_DIR, f"Inter-{weight}.otf"), os.path.join(HERE, "assets", "fonts", f"Inter-{weight}.otf")):
         if os.path.exists(p):
             return ImageFont.truetype(p, size)
     return ImageFont.load_default(size)

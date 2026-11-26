@@ -1,0 +1,43 @@
+name: Render Guess the Zoom Shorts
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "guess-the-zoom/**"
+      - ".github/workflows/render-shorts.yml"
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ffmpeg and Cairo
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg libcairo2
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python packages
+        run: pip install pillow numpy cairosvg
+
+      - name: Render Shorts
+        run: |
+          mkdir -p out
+          python3 guess-the-zoom/render.py out/guess-the-zoom-app-logos-01.mp4
+          python3 guess-the-zoom/emoji-words-01/render.py out/guess-the-zoom-emoji-words-01.mp4
+
+      - name: Verify outputs
+        run: |
+          for f in out/*.mp4; do
+            ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of compact "$f"
+            ffmpeg -v error -i "$f" -f null -
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guess-the-zoom-shorts
+          path: out/*.mp4
+          if-no-files-found: error
